@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RapidExpress | Panel de gestión</title><link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar"><div class="brand"><span class="brand-icon">R</span><div><h1>RapidExpress</h1><small>Panel de administración</small></div></div><span id="connection" class="status">Comprobando conexión...</span></header>
+<main class="container">
+  <section class="hero"><div><p class="eyebrow">SISTEMA DE GESTIÓN</p><h2>Control de operaciones</h2><p>Administra clientes, repartidores y envíos; consulta reportes y búsquedas de la base de datos.</p></div><div class="hero-mark">RE</div></section>
+  <nav class="tabs">
+    <button class="tab active" data-tab="dashboard">Resumen</button>
+    <button class="tab" data-tab="clientes">Clientes</button>
+    <button class="tab" data-tab="repartidores">Repartidores</button>
+    <button class="tab" data-tab="envios">Envíos</button>
+    <button class="tab" data-tab="busquedas">Búsquedas y reportes</button>
+  </nav>
+  <section id="dashboard" class="panel active">
+    <div class="section-heading"><div><p class="eyebrow">VISTA GENERAL</p><h2>Resumen de registros</h2></div><button class="btn secondary" id="refreshStats">Actualizar</button></div>
+    <div class="stats">
+      <article class="stat-card"><span>Clientes</span><strong id="countClientes">—</strong><small>Registros en la colección</small></article>
+      <article class="stat-card"><span>Repartidores</span><strong id="countRepartidores">—</strong><small>Personal registrado</small></article>
+      <article class="stat-card"><span>Envíos</span><strong id="countEnvios">—</strong><small>Envíos registrados</small></article>
+    </div>
+  </section>
+
+  <section id="clientes" class="panel">
+    <div class="section-heading"><div><p class="eyebrow">COLECCIÓN: CLIENTES</p><h2>Gestión de clientes</h2></div><button class="btn" onclick="openCreate('clientes')">+ Nuevo cliente</button></div>
+    <div class="table-wrap"><table><thead><tr><th>Nombre</th><th>Teléfono</th><th>Dirección</th><th>Acciones</th></tr></thead><tbody id="tableClientes"></tbody></table></div>
+  </section>
+
+  <section id="repartidores" class="panel">
+    <div class="section-heading"><div><p class="eyebrow">COLECCIÓN: REPARTIDORES</p><h2>Gestión de repartidores</h2></div><button class="btn" onclick="openCreate('repartidores')">+ Nuevo repartidor</button></div>
+    <div class="table-wrap"><table><thead><tr><th>Nombre</th><th>Teléfono</th><th>Disponibilidad</th><th>Zona / zonas asignadas</th><th>Acciones</th></tr></thead><tbody id="tableRepartidores"></tbody></table></div>
+  </section>
+
+  <section id="envios" class="panel">
+    <div class="section-heading"><div><p class="eyebrow">COLECCIÓN: ENVÍOS</p><h2>Gestión de envíos</h2></div><button class="btn" onclick="openCreate('envios')">+ Nuevo envío</button></div>
+    <div class="table-wrap"><table><thead><tr><th>Código</th><th>Cliente</th><th>Destino</th><th>Estado</th><th>Costo</th><th>Acciones</th></tr></thead><tbody id="tableEnvios"></tbody></table></div>
+  </section>
+
+  <section id="busquedas" class="panel">
+    <div class="section-heading"><div><h2>Búsquedas</h2></div></div>
+    <div class="query-tabs" role="tablist" aria-label="Consultas y reportes">
+      <button type="button" class="query-tab active" data-query="envios">Envíos</button>
+      <button type="button" class="query-tab" data-query="repartidores">Repartidores</button>
+      <button type="button" class="query-tab" data-query="pagos">Pagos</button>
+      <button type="button" class="query-tab" data-query="clientes-top">Clientes</button>
+      <button type="button" class="query-tab" data-query="repartidores-top">Top Repartidores</button>
+    </div>
+
+    <div class="query-panes">
+      <article class="search-card query-pane active" data-query-pane="envios">
+        <div class="query-pane-head"><div><h3>1. Envíos por filtros</h3><p>Filtra envíos pendientes o en ruta por estado, departamento y costo.</p></div></div>
+        <div class="fields fields-4">
+          <div class="filter-field"><label for="eEstado">Estado</label><select id="eEstado"><option value="">Pendientes o en ruta (todos)</option><option>Pendiente</option><option>En ruta</option><option>En tránsito</option></select></div>
+          <div class="filter-field"><label for="eDepto">Departamento</label><select id="eDepto"><option value="">Todos los departamentos</option></select></div>
+          <div class="filter-field"><label for="eMin">Costo mínimo ($)</label><input id="eMin" type="number" step="0.01" min="0" placeholder="0.00"></div>
+          <div class="filter-field"><label for="eMax">Costo máximo ($)</label><input id="eMax" type="number" step="0.01" min="0" placeholder="0.00"></div>
+        </div>
+        <div class="query-actions"><button type="button" class="btn" onclick="search('envios')">Buscar envíos</button><button type="button" class="btn secondary" onclick="resetQuery('envios')">Limpiar</button></div>
+      </article>
+
+      <article class="search-card query-pane" data-query-pane="repartidores">
+        <div class="query-pane-head"><div><h3>2. Repartidores disponibles</h3><p>Filtra repartidores por disponibilidad y zona o departamento asignado.</p></div></div>
+        <div class="fields fields-2">
+          <div class="filter-field"><label for="rDisponibilidad">Disponibilidad</label><select id="rDisponibilidad"><option value="">Cualquier disponibilidad</option><option value="disponible">Disponible</option><option value="no-disponible">No disponible</option></select></div>
+          <div class="filter-field"><label for="rZona">Zona o departamento</label><select id="rZona"><option value="">Todas las zonas / departamentos</option></select></div>
+        </div>
+        <div class="query-actions"><button type="button" class="btn" onclick="search('repartidores')">Buscar repartidores</button><button type="button" class="btn secondary" onclick="resetQuery('repartidores')">Limpiar</button></div>
+      </article>
+
+      <article class="search-card query-pane" data-query-pane="pagos">
+        <div class="query-pane-head"><div><h3>3. Pagos que requieren revisión</h3><p>Filtra pagos por estado, método de pago y rango de monto.</p></div></div>
+        <div class="fields fields-4">
+          <div class="filter-field"><label for="pEstado">Estado</label><select id="pEstado"><option value="">Pendiente / revisión / rechazado</option><option>Pendiente</option><option>En revisión</option><option>Rechazado</option><option>Fallido</option></select></div>
+          <div class="filter-field"><label for="pMetodo">Método de pago</label><select id="pMetodo"><option value="">Todos los métodos</option><option value="Efectivo">Efectivo</option><option value="Tarjeta">Tarjeta</option><option value="Contra entrega">Contra entrega</option><option value="Transferencia">Transferencia</option></select></div>
+          <div class="filter-field"><label for="pMin">Monto mínimo ($)</label><input id="pMin" type="number" step="0.01" min="0" placeholder="0.00"></div>
+          <div class="filter-field"><label for="pMax">Monto máximo ($)</label><input id="pMax" type="number" step="0.01" min="0" placeholder="0.00"></div>
+        </div>
+        <div class="query-actions"><button type="button" class="btn" onclick="search('pagos')">Buscar pagos</button><button type="button" class="btn secondary" onclick="resetQuery('pagos')">Limpiar</button></div>
+      </article>
+
+      <article class="search-card query-pane" data-query-pane="clientes-top">
+        <div class="query-pane-head"><div><h3>4. Clientes con más envíos</h3><p>Ranking por cantidad de envíos y costos acumulados.</p></div></div>
+        <div class="fields fields-2">
+          <div class="filter-field"><label for="topClientesLimite">Límite de resultados</label><input id="topClientesLimite" type="number" value="50" min="1" placeholder="50"></div>
+        </div>
+        <div class="query-actions"><button type="button" class="btn" onclick="search('clientes-top')">Generar reporte</button><button type="button" class="btn secondary" onclick="resetQuery('clientes-top')">Restablecer</button></div>
+      </article>
+
+      <article class="search-card query-pane" data-query-pane="repartidores-top">
+        <div class="query-pane-head"><div><h3>5. Repartidores con más entregas</h3><p>Filtra por cantidad mínima de envíos entregados.</p></div></div>
+        <div class="fields fields-2">
+          <div class="filter-field"><label for="topRepartidoresMin">Mínimo de entregas</label><input id="topRepartidoresMin" type="number" value="1" min="0" placeholder="1"></div>
+        </div>
+        <div class="query-actions"><button type="button" class="btn" onclick="search('repartidores-top')">Generar reporte</button><button type="button" class="btn secondary" onclick="resetQuery('repartidores-top')">Restablecer</button></div>
+      </article>
+    </div>
+
+    <div class="results card"><div class="results-head"><h3>Resultados de búsqueda</h3><span id="resultCount">Sin consulta</span></div><div id="searchResults" class="result-content">Selecciona una búsqueda para mostrar sus resultados.</div></div>
+  </section>
+</main>
+
+<div id="modal" class="modal hidden"><div class="modal-box"><div class="modal-head"><h2 id="modalTitle">Registro</h2><button class="close" onclick="closeModal()">×</button></div><form id="recordForm"><div id="formFields" class="form-fields"></div><div class="modal-actions"><button type="button" class="btn secondary" onclick="closeModal()">Cancelar</button><button class="btn" type="submit">Guardar registro</button></div></form></div></div>
+<div id="toast" class="toast"></div>
+<script src="el-salvador.js"></script>
+<script src="app.js"></script>
+</body></html>
